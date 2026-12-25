@@ -24,6 +24,7 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+  String _iconName = 'ic_stat_flowly';
 
   static const _channelReminders = 'flowly_reminders';
   static const _channelMeetings = 'flowly_meetings';
@@ -34,21 +35,39 @@ class NotificationService {
 
   Future<void> init() async {
     if (_initialized || kIsWeb) return;
-    tz_data.initializeTimeZones();
     try {
-      final info = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(info.identifier));
-    } catch (_) {
-      tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
-    }
+      tz_data.initializeTimeZones();
+      try {
+        final info = await FlutterTimezone.getLocalTimezone();
+        tz.setLocalLocation(tz.getLocation(info.identifier));
+      } catch (_) {
+        tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
+      }
 
-    const androidInit = AndroidInitializationSettings('ic_stat_flowly');
-    const initSettings = InitializationSettings(android: androidInit);
-    await _plugin.initialize(
-      settings: initSettings,
-      onDidReceiveNotificationResponse: _onResponse,
-      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
-    );
+      try {
+        const androidInit = AndroidInitializationSettings('ic_stat_flowly');
+        const initSettings = InitializationSettings(android: androidInit);
+        await _plugin.initialize(
+          settings: initSettings,
+          onDidReceiveNotificationResponse: _onResponse,
+          onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
+        );
+        _iconName = 'ic_stat_flowly';
+      } catch (e) {
+        debugPrint('ic_stat_flowly init failed ($e), falling back to launcher icon');
+        const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+        const initSettings = InitializationSettings(android: androidInit);
+        await _plugin.initialize(
+          settings: initSettings,
+          onDidReceiveNotificationResponse: _onResponse,
+          onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
+        );
+        _iconName = '@mipmap/ic_launcher';
+      }
+    } catch (e) {
+      debugPrint('NotificationService init skipped: $e');
+      return;
+    }
 
     if (Platform.isAndroid) {
       final androidImpl = _plugin
@@ -193,7 +212,7 @@ class NotificationService {
         channelName,
         importance: Importance.high,
         priority: Priority.high,
-        icon: 'ic_stat_flowly',
+        icon: _iconName,
         actions: actions,
       ),
     );
@@ -349,13 +368,13 @@ class NotificationService {
       id: NotificationIds.budgetAlert,
       title: title,
       body: body,
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _channelAlerts,
           'Budgets & Renewals',
           importance: Importance.high,
           priority: Priority.high,
-          icon: 'ic_stat_flowly',
+          icon: _iconName,
         ),
       ),
     );

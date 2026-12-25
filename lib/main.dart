@@ -11,9 +11,15 @@ Future<void> main() async {
 
   final db = AppDatabase();
   final notifications = NotificationService(db);
-  await notifications.init();
-  // Reconcile active exact alarms on startup (complements Android boot receiver).
-  notifications.reconcileAll().catchError((_) {});
+  try {
+    await notifications.init();
+    // Reconcile active exact alarms on startup (complements Android boot receiver).
+    notifications.reconcileAll().catchError((Object e) {
+      debugPrint('Alarm reconciliation error: $e');
+    });
+  } catch (e) {
+    debugPrint('Startup notification init error: $e');
+  }
 
   runApp(
     ProviderScope(

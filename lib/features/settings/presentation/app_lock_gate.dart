@@ -70,6 +70,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   @override
   Widget build(BuildContext context) {
     final settingsAsync = ref.watch(settingsMapProvider);
+    if (settingsAsync.hasError) {
+      return widget.child;
+    }
     if (!settingsAsync.hasValue) {
       return const Scaffold(
         body: Center(child: FlowlyLogoMark(size: 72)),

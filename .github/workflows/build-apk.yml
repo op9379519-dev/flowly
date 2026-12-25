@@ -45,18 +45,18 @@ jobs:
           name: flowly-release-apks
           path: build/app/outputs/flutter-apk/app-*-release.apk
 
-      - name: Publish APKs to GitHub Release v1.0.0
+      - name: Publish APKs to GitHub Release v1.0.1
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Flowly v1.0.0
+          tag_name: v1.0.1
+          name: Flowly v1.0.1 (Launch crash fix)
           body: |
-            Automated release build of **Flowly** — *Sab kuch ek flow mein*.
+            Fixed Android release crash on launch where R8 resource shrinking removed `ic_stat_flowly` before `NotificationService.init()`. Added `res/raw/keep.xml`, `Theme.AppCompat` launch themes for `local_auth`, and safe startup error handling.
 
             ### Download
-            - **\`app-arm64-v8a-release.apk\`** — Recommended for almost all modern Android phones
-            - **\`app-armeabi-v7a-release.apk\`** — Older 32-bit Android phones
-            - **\`app-x86_64-release.apk\`** — Emulators / Chromebooks
+            - **`app-arm64-v8a-release.apk`** — Recommended for almost all modern Android phones
+            - **`app-armeabi-v7a-release.apk`** — Older 32-bit Android phones
+            - **`app-x86_64-release.apk`** — Emulators / Chromebooks
 
-            *(Signed with debug keystore for direct sideloading.)*
+            *(Signed with debug keystore for direct sideloading. Installs cleanly over v1.0.0.)*
           files: build/app/outputs/flutter-apk/app-*-release.apk
