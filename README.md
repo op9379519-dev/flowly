@@ -1,22 +1,30 @@
 # Flowly
 
-**Sab kuch ek flow mein** — an offline-first personal productivity Android app built with Flutter.
+**Sab kuch ek flow mein** — an open-source, offline-first personal productivity Android app built with Flutter.
 
-Single user, no login, no paid services, 100% local SQLite storage (Drift).
+[![Build & Release APK](https://github.com/op9379519-dev/flowly/actions/workflows/build-apk.yml/badge.svg)](https://github.com/op9379519-dev/flowly/actions/workflows/build-apk.yml)
+[![Latest Release](https://img.shields.io/github/v/release/op9379519-dev/flowly?color=6C5CE7)](https://github.com/op9379519-dev/flowly/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00D1B2.svg)](LICENSE)
+![Platform: Android](https://img.shields.io/badge/Platform-Android-3DDC84)
+![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B)
+
+Single user, no login, no ads, no paid services, 100% local SQLite storage with Drift.
 
 ## Download APK
 
-Go to the [**Releases**](../../releases) tab on GitHub and download:
-- **`app-arm64-v8a-release.apk`** (recommended for almost all modern Android phones)
-- **`app-armeabi-v7a-release.apk`** (older 32-bit Android phones)
+Grab the latest build from [**GitHub Releases**](https://github.com/op9379519-dev/flowly/releases/latest):
+
+- [**`app-arm64-v8a-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.1/app-arm64-v8a-release.apk) — Recommended for most modern Android phones (25.1 MB)
+- [**`app-armeabi-v7a-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.1/app-armeabi-v7a-release.apk) — Older 32-bit Android phones (23.5 MB)
+- [**`app-x86_64-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.1/app-x86_64-release.apk) — Emulators / Chromebooks (26.5 MB)
 
 ### Install on Android
-1. Download the `.apk` file onto your phone.
+1. Download `app-arm64-v8a-release.apk` onto your phone.
 2. Open it from **Files / Downloads**.
 3. If prompted, enable **Install unknown apps** for your browser or Files app.
-4. Tap **Install**, then open **Flowly** and allow Notifications / Exact Alarms when prompted.
+4. Tap **Install**, open **Flowly**, and allow **Notifications** & **Alarms & reminders** when prompted.
 
-> Release builds are currently signed with the debug keystore in `android/app/build.gradle.kts` for easy direct sideloading (replace with your own upload keystore before publishing to Google Play).
+> Release APKs are currently signed with the debug keystore for easy sideloading. Replace with your own upload keystore before publishing to Google Play.
 
 ## Features
 1. **Today** — Greeting, active timer banner, today's spend, pending client payments, daily habits strip, today's tasks, meetings, reminders
@@ -34,22 +42,31 @@ Go to the [**Releases**](../../releases) tab on GitHub and download:
 13. **Settings & Backup** — Light/dark/system theme, biometric/PIN App Lock, full `.flowly` ZIP backup/restore (DB + bill photos + voice notes), CSV export
 
 ## Tech Stack
-- **Flutter** 3.50.0 (Dart 3.14.0, `material_ui`, Plus Jakarta Sans bundled offline)
+- **Flutter** 3.50.0 (Dart 3.14.0, `material_ui`, bundled offline Plus Jakarta Sans)
 - **State:** `flutter_riverpod`
 - **Navigation:** `go_router`
-- **Database:** `drift` (SQLite, 20 tables, integer paise currency storage)
-- **Notifications:** `flutter_local_notifications` (exact alarms + boot receiver)
-- **Auth / Charts / PDF:** `local_auth`, `fl_chart`, `pdf`, `share_plus`
+- **Database:** `drift` (SQLite, 20 tables, integer paise currency math)
+- **Notifications:** `flutter_local_notifications` (exact alarms + boot receiver + `res/raw/keep.xml`)
+- **Security / Charts / PDF:** `local_auth`, `fl_chart`, `pdf`, `share_plus`
 
 ## Run Locally
 ```bash
+git clone https://github.com/op9379519-dev/flowly.git
+cd flowly
 flutter pub get
 dart run build_runner build
+flutter analyze
 flutter test
 flutter run
 ```
 
-To rebuild compact release APKs:
+To build compact split release APKs:
 ```bash
 flutter build apk --release --split-per-abi
 ```
+
+## Contributing
+Issues, bug reports (please include phone model & Android version), and pull requests are welcome! Feel free to fork the repo and open a PR with tests.
+
+## License
+Released under the [MIT License](LICENSE).
