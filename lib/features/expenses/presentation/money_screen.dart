@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart' hide Column;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +8,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/services/file_storage_service.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/icon_mapper.dart';
@@ -25,6 +24,7 @@ import '../../../core/widgets/flowly_swipe_tile.dart';
 import '../../../core/widgets/flowly_text_field.dart';
 import '../../clients/data/invoice_pdf_service.dart';
 import '../../settings/data/csv_export_service.dart';
+import 'attachment_preview.dart';
 import 'transaction_form_sheet.dart';
 
 class MoneyScreen extends ConsumerStatefulWidget {
@@ -562,24 +562,6 @@ class _TransactionTile extends ConsumerWidget {
   final Transaction txn;
   final Category? category;
 
-  void _previewBill(BuildContext context, String path) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => Dialog(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.file(File(path), fit: BoxFit.contain),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isExpense = txn.type == 'expense';
@@ -641,9 +623,13 @@ class _TransactionTile extends ConsumerWidget {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Text(
-                        '${category?.name ?? "Other"} • ${txn.paymentMode.toUpperCase()} • ${FlowlyDateUtils.friendlyDate(txn.occurredAt)}',
-                        style: context.textStyles.bodySmall,
+                      Flexible(
+                        child: Text(
+                          '${category?.name ?? "Other"} • ${txn.paymentMode.toUpperCase()} • ${FlowlyDateUtils.friendlyDate(txn.occurredAt)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textStyles.bodySmall,
+                        ),
                       ),
                     ],
                   ),
@@ -652,13 +638,16 @@ class _TransactionTile extends ConsumerWidget {
             ),
             if (txn.billPhotoPath != null)
               IconButton(
-                onPressed: () => _previewBill(context, txn.billPhotoPath!),
-                icon: const Icon(
-                  Icons.receipt_rounded,
+                onPressed: () =>
+                    showAttachmentPreviewDialog(context, txn.billPhotoPath!),
+                icon: Icon(
+                  attachmentIconForPath(txn.billPhotoPath!),
                   size: 18,
-                  color: AppColors.primary,
+                  color: attachmentColorForPath(txn.billPhotoPath!),
                 ),
-                tooltip: 'View bill photo',
+                tooltip: FileStorageService.isImagePath(txn.billPhotoPath!)
+                    ? 'View bill photo'
+                    : 'View attached file',
               ),
             Text(
               '${isExpense ? "-" : "+"}${CurrencyFormatter.formatPaise(txn.amountPaise)}',

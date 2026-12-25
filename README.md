@@ -14,9 +14,9 @@ Single user, no login, no ads, no paid services, 100% local SQLite storage with 
 
 Grab the latest build from [**GitHub Releases**](https://github.com/op9379519-dev/flowly/releases/latest):
 
-- [**`app-arm64-v8a-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.1/app-arm64-v8a-release.apk) — Recommended for most modern Android phones (25.1 MB)
-- [**`app-armeabi-v7a-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.1/app-armeabi-v7a-release.apk) — Older 32-bit Android phones (23.5 MB)
-- [**`app-x86_64-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.1/app-x86_64-release.apk) — Emulators / Chromebooks (26.5 MB)
+- [**`app-arm64-v8a-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.2/app-arm64-v8a-release.apk) — Recommended for most modern Android phones (25.1 MB)
+- [**`app-armeabi-v7a-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.2/app-armeabi-v7a-release.apk) — Older 32-bit Android phones (23.5 MB)
+- [**`app-x86_64-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.2/app-x86_64-release.apk) — Emulators / Chromebooks (26.5 MB)
 
 ### Install on Android
 1. Download `app-arm64-v8a-release.apk` onto your phone.
@@ -30,7 +30,7 @@ Grab the latest build from [**GitHub Releases**](https://github.com/op9379519-de
 1. **Today** — Greeting, active timer banner, today's spend, pending client payments, daily habits strip, today's tasks, meetings, reminders
 2. **Tasks** — Priority, due date, subtasks, To do / Doing / Done board + list view, swipe complete/delete with Undo
 3. **Reminders** — One-time and repeating (daily, weekly, monthly, yearly with month-end/leap-year clamping), snooze, exact alarms + reboot rescheduling
-4. **Expenses & Income (Money)** — Categories, UPI/Cash/Card/Bank, bill photos, monthly budget with 80%/100% alerts, `fl_chart` donut & 6-month bar charts, monthly PDF & CSV reports
+4. **Expenses & Income (Money)** — Categories, UPI/Cash/Card/Bank, bill photos & file attachments (PDF, docs, spreadsheets, etc.), monthly budget with 80%/100% alerts, `fl_chart` donut & 6-month bar charts, monthly PDF & CSV reports
 5. **Notes** — Folders, tags, privacy-safe search, checklists, voice notes (`record` + `audioplayers`), lockable notes (`local_auth`)
 6. **Meetings** — Calendar view, meeting links, early alerts, notes & action items that convert to tasks
 7. **Clients & Projects** — Contact info, status, deadlines, payments received/pending synced to Money, GST-ready PDF invoices

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide Column;
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,16 +11,20 @@ import '../../../app/providers.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/services/file_storage_service.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/icon_mapper.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/flowly_avatar.dart';
 import '../../../core/widgets/flowly_button.dart';
+import '../../../core/widgets/flowly_card.dart';
 import '../../../core/widgets/flowly_chip.dart';
 import '../../../core/widgets/flowly_segmented_tabs.dart';
 import '../../../core/widgets/flowly_sheet.dart';
 import '../../../core/widgets/flowly_swipe_tile.dart';
 import '../../../core/widgets/flowly_text_field.dart';
+import 'attachment_preview.dart';
 
 Future<void> showTransactionFormSheet(
   BuildContext context, {
@@ -116,6 +121,35 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     } catch (_) {
       if (mounted) {
         showFlowlyMessage(context, 'Could not pick photo', isError: true);
+      }
+    }
+  }
+
+  Future<void> _pickFile() async {
+    try {
+      final files = await FilePicker.pickFiles(
+        dialogTitle: 'Attach bill or file',
+        type: FileType.any,
+      );
+      if (files.isEmpty) return;
+      final picked = files.first;
+      if (picked.path == null || picked.path!.isEmpty) {
+        if (mounted) {
+          showFlowlyMessage(
+            context,
+            'Selected file could not be read',
+            isError: true,
+          );
+        }
+        return;
+      }
+      final saved = await ref
+          .read(fileStorageProvider)
+          .copyAttachment(picked.path!, originalName: picked.name);
+      if (mounted) setState(() => _billPhotoPath = saved);
+    } catch (_) {
+      if (mounted) {
+        showFlowlyMessage(context, 'Could not pick file', isError: true);
       }
     }
   }
@@ -237,7 +271,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
 
     return FlowlySheetContainer(
       title: widget.existing == null ? 'Add Entry' : 'Edit Entry',
-      subtitle: 'Track expenses & income with bill photos',
+      subtitle: 'Track expenses & income with bills & files',
       trailing: widget.existing != null
           ? IconButton(
               onPressed: () async {
@@ -358,41 +392,99 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                   label: 'Bill Photo',
                   onTap: () => _pickPhoto(ImageSource.gallery),
                 ),
+                FlowlyChip(
+                  icon: Icons.attach_file_rounded,
+                  label: 'File',
+                  color: AppColors.accent,
+                  onTap: _pickFile,
+                ),
               ],
             ),
             if (_billPhotoPath != null) ...[
               const SizedBox(height: AppTokens.s12),
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.file(
-                      File(_billPhotoPath!),
-                      height: 140,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        height: 80,
-                        color: context.cardElevatedColor,
-                        alignment: Alignment.center,
-                        child: const Text('Bill image missing'),
+              if (FileStorageService.isImagePath(_billPhotoPath!))
+                Stack(
+                  children: [
+                    GestureDetector(
+                      onTap: () =>
+                          showAttachmentPreviewDialog(context, _billPhotoPath!),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.file(
+                          File(_billPhotoPath!),
+                          height: 140,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            height: 80,
+                            color: context.cardElevatedColor,
+                            alignment: Alignment.center,
+                            child: const Text('Bill image missing'),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: IconButton.filled(
-                      onPressed: () => setState(() => _billPhotoPath = null),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.black54,
-                        foregroundColor: Colors.white,
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: IconButton.filled(
+                        onPressed: () => setState(() => _billPhotoPath = null),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black54,
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.close_rounded, size: 18),
                       ),
-                      icon: const Icon(Icons.close_rounded, size: 18),
                     ),
+                  ],
+                )
+              else
+                FlowlyCard(
+                  elevated: true,
+                  padding: const EdgeInsets.all(12),
+                  onTap: () =>
+                      showAttachmentPreviewDialog(context, _billPhotoPath!),
+                  child: Row(
+                    children: [
+                      FlowlyIconBox(
+                        icon: attachmentIconForPath(_billPhotoPath!),
+                        color: attachmentColorForPath(_billPhotoPath!),
+                      ),
+                      const SizedBox(width: AppTokens.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              FileStorageService.displayName(_billPhotoPath!),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.textStyles.titleSmall,
+                            ),
+                            Text(
+                              attachmentSizeLabel(_billPhotoPath!),
+                              style: context.textStyles.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => shareAttachment(_billPhotoPath!),
+                        icon: const Icon(
+                          Icons.open_in_new_rounded,
+                          size: 18,
+                          color: AppColors.accent,
+                        ),
+                        tooltip: 'Open / Share',
+                      ),
+                      IconButton(
+                        onPressed: () => setState(() => _billPhotoPath = null),
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        tooltip: 'Remove attachment',
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
             ],
             const SizedBox(height: AppTokens.s24),
             FlowlyButton(
