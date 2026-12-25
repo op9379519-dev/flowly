@@ -27,6 +27,7 @@ class SeedData {
     'default_sub_alert_days': '7',
     'daily_habit_reminder_time': '',
     'onboarding_done': 'true',
+    'skipped_update_version': '',
   };
 
   static Future<void> seed(AppDatabase db) async {

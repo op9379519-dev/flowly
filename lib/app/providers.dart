@@ -5,6 +5,7 @@ import '../core/database/app_database.dart';
 import '../core/notifications/notification_service.dart';
 import '../core/services/auth_service.dart';
 import '../core/services/file_storage_service.dart';
+import '../features/updater/data/update_service.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
@@ -21,6 +22,14 @@ final authServiceProvider = Provider<AuthService>((ref) => AuthService());
 final fileStorageProvider = Provider<FileStorageService>(
   (ref) => FileStorageService(),
 );
+
+final updateServiceProvider = Provider<UpdateService>(
+  (ref) => UpdateService(),
+);
+
+final installedVersionProvider = FutureProvider<String>((ref) {
+  return ref.watch(updateServiceProvider).getInstalledVersion();
+});
 
 // Settings stream & theme mode
 final settingsMapProvider = StreamProvider<Map<String, String>>((ref) {

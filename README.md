@@ -14,17 +14,17 @@ Single user, no login, no ads, no paid services, 100% local SQLite storage with 
 
 Grab the latest build from [**GitHub Releases**](https://github.com/op9379519-dev/flowly/releases/latest):
 
-- [**`app-arm64-v8a-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.2/app-arm64-v8a-release.apk) — Recommended for most modern Android phones (25.1 MB)
-- [**`app-armeabi-v7a-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.2/app-armeabi-v7a-release.apk) — Older 32-bit Android phones (23.5 MB)
-- [**`app-x86_64-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.2/app-x86_64-release.apk) — Emulators / Chromebooks (26.5 MB)
+- [**`app-arm64-v8a-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.3/app-arm64-v8a-release.apk) — Recommended for most modern Android phones (25 MB)
+- [**`app-armeabi-v7a-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.3/app-armeabi-v7a-release.apk) — Older 32-bit Android phones (23 MB)
+- [**`app-x86_64-release.apk`**](https://github.com/op9379519-dev/flowly/releases/download/v1.0.3/app-x86_64-release.apk) — Emulators / Chromebooks (26 MB)
 
-### Install on Android
+### Install & Update on Android
 1. Download `app-arm64-v8a-release.apk` onto your phone.
-2. Open it from **Files / Downloads**.
-3. If prompted, enable **Install unknown apps** for your browser or Files app.
-4. Tap **Install**, open **Flowly**, and allow **Notifications** & **Alarms & reminders** when prompted.
+2. Open it from **Files / Downloads**, allow **Install unknown apps** if prompted, and tap **Install**.
+3. Open **Flowly** and allow **Notifications** & **Alarms & reminders** when prompted.
+4. **Automatic In-Place Updates (v1.0.3+):** All releases starting from `v1.0.3` are signed with a single permanent release keystore. When a newer GitHub Release is published, Flowly alerts you on startup, downloads the matching APK for your device ABI, and updates in-place **without uninstalling or deleting your data**.
 
-> Release APKs are currently signed with the debug keystore for easy sideloading. Replace with your own upload keystore before publishing to Google Play.
+> Upgrading from `v1.0.1` / `v1.0.2` to `v1.0.3` only: export a `.flowly` backup in **Settings → Export Full Backup** first, install `v1.0.3`, then tap **Import Backup File**.
 
 ## Features
 1. **Today** — Greeting, active timer banner, today's spend, pending client payments, daily habits strip, today's tasks, meetings, reminders
@@ -39,7 +39,7 @@ Grab the latest build from [**GitHub Releases**](https://github.com/op9379519-de
 10. **Subscriptions** — Domain, hosting, SSL, and SaaS renewal countdowns & alerts
 11. **Habits & Goals** — Daily streaks, 7-day grid, monthly income target
 12. **Quick Add** — Rule-based Hinglish & English parser (e.g. `"kal 5 baje client call"`, `"200 chai"`) with live preview before saving
-13. **Settings & Backup** — Light/dark/system theme, biometric/PIN App Lock, full `.flowly` ZIP backup/restore (DB + bill photos + voice notes), CSV export
+13. **Settings, Backup & Updates** — Light/dark/system theme, biometric/PIN App Lock, full `.flowly` ZIP backup/restore (DB + bill photos + voice notes), CSV export, automatic in-app GitHub Release update checker & installer
 
 ## Tech Stack
 - **Flutter** 3.50.0 (Dart 3.14.0, `material_ui`, bundled offline Plus Jakarta Sans)

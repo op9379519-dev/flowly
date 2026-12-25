@@ -16,6 +16,7 @@ import '../../../core/widgets/flowly_swipe_tile.dart';
 import '../../../core/widgets/flowly_text_field.dart';
 import '../data/backup_service.dart';
 import '../data/csv_export_service.dart';
+import '../../updater/presentation/update_dialog.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -446,6 +447,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: AppTokens.s20),
+          const FlowlySectionHeader(title: 'App Updates'),
+          const SizedBox(height: AppTokens.s8),
+          FlowlyCard(
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const FlowlyIconBox(
+                icon: Icons.system_update_rounded,
+                color: AppColors.primary,
+              ),
+              title: const Text('Check for Updates'),
+              subtitle: Text(
+                'Installed: v${ref.watch(installedVersionProvider).value ?? '...'} • Data stays safe',
+              ),
+              trailing: _busy
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.chevron_right_rounded),
+              onTap: _busy
+                  ? null
+                  : () async {
+                      setState(() => _busy = true);
+                      try {
+                        final update = await ref
+                            .read(updateServiceProvider)
+                            .checkForUpdate(ignoreSkipped: true);
+                        if (!context.mounted) return;
+                        if (update == null) {
+                          showFlowlyMessage(
+                            context,
+                            'You are on the latest version!',
+                          );
+                        } else {
+                          await showUpdateAvailableSheet(context, update);
+                        }
+                      } finally {
+                        if (mounted) setState(() => _busy = false);
+                      }
+                    },
             ),
           ),
           const SizedBox(height: AppTokens.s20),

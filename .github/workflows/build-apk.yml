@@ -35,6 +35,26 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Read app version from pubspec.yaml
+        id: version
+        run: |
+          VER=$(grep -E '^version:' pubspec.yaml | head -n1 | awk '{print $2}' | cut -d'+' -f1)
+          echo "name=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+          echo "Detected version: $VER"
+
+      - name: Decode consistent release signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.FLOWLY_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/flowly-release.jks"
+            echo "FLOWLY_KEYSTORE_PATH=$RUNNER_TEMP/flowly-release.jks" >> "$GITHUB_ENV"
+            echo "Consistent release keystore loaded."
+          else
+            echo "::warning::FLOWLY_KEYSTORE_BASE64 not set; falling back to debug keystore."
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -44,26 +64,37 @@ jobs:
           flutter test
 
       - name: Build release split APKs
+        env:
+          FLOWLY_STORE_PASSWORD: ${{ secrets.FLOWLY_STORE_PASSWORD }}
+          FLOWLY_KEY_ALIAS: ${{ secrets.FLOWLY_KEY_ALIAS }}
+          FLOWLY_KEY_PASSWORD: ${{ secrets.FLOWLY_KEY_PASSWORD }}
         run: flutter build apk --release --split-per-abi
 
       - name: Upload APK build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: flowly-release-apks
+          name: flowly-${{ steps.version.outputs.tag }}-apks
           path: build/app/outputs/flutter-apk/app-*-release.apk
 
-      - name: Publish APKs to GitHub Release v1.0.2
+      - name: Publish APKs to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.2
-          name: Flowly v1.0.2 (File attachments)
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Flowly ${{ steps.version.outputs.tag }}
           body: |
-            Added **File** attachment support alongside **Camera** and **Bill Photo** in Money (expenses & income), with file-type icons, file size display, Open/Share preview dialog, and automatic inclusion in `.flowly` ZIP backups.
+            Automated signed release of **Flowly ${{ steps.version.outputs.tag }}** — *Sab kuch ek flow mein*.
+
+            ### In-place update (No data loss)
+            Starting from **v1.0.3**, all releases are signed with a single permanent release keystore. Future updates show an automatic alert on startup and install directly over the previous version **without uninstalling or deleting your data**.
+
+            *(Upgrading from v1.0.1/v1.0.2 to v1.0.3 only: export a `.flowly` backup in Settings first, install v1.0.3 once, then import the backup.)*
 
             ### Download
-            - **`app-arm64-v8a-release.apk`** — Recommended for almost all modern Android phones
+            - **`app-arm64-v8a-release.apk`** — Recommended for most modern Android phones
             - **`app-armeabi-v7a-release.apk`** — Older 32-bit Android phones
             - **`app-x86_64-release.apk`** — Emulators / Chromebooks
-
-            *(Signed with debug keystore for direct sideloading. Installs cleanly over v1.0.1.)*
           files: build/app/outputs/flutter-apk/app-*-release.apk
+
+      - name: Cleanup keystore from runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/flowly-release.jks"
